@@ -1,97 +1,68 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Detox React Native demo
 
-# Getting Started
+[![Detox Android tests](https://github.com/mghazalde/detox-react-native-demo/actions/workflows/detox.yml/badge.svg)](https://github.com/mghazalde/detox-react-native-demo/actions/workflows/detox.yml)
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+Gray-box end-to-end testing with [Detox](https://wix.github.io/Detox/) (JavaScript and Jest) for a small **React Native** shop app that I wrote for this repo (`App.tsx`). The tests run on an Android emulator in GitHub Actions on every push.
 
-## Step 1: Start Metro
+Author: Mohamed Ghazal, Senior QA / Test Automation Lead.
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## What is tested
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+The app has a login screen, a catalog, a cart and a checkout. Test data is fake: user `demo@example.com`, password `Secret123`.
 
-```sh
-# Using npm
-npm start
+| ID | Test | What it checks |
+| --- | --- | --- |
+| TC01 | login screen shows all controls | Username, password and login button are visible |
+| TC02 | empty username shows an error | "Username is required" |
+| TC03 | empty password shows an error | "Password is required" |
+| TC04 | wrong password shows an error | "Invalid credentials" |
+| TC05 | valid login shows the catalog | Catalog title and products are visible |
+| TC06 | adding products updates the cart count | Cart goes from 0 to 2 |
+| TC07 | cart shows items and total | Both items listed, "Total: $39.98" |
+| TC08 | checkout confirms the order and empties the cart | Confirmation shown, cart back to 0 |
+| TC09 | logout returns to the login screen | Login button visible again |
 
-# OR using Yarn
-yarn start
+Tests are in `e2e/app.test.js`. Elements are found by `testID`.
+
+## Project layout
+
+```
+App.tsx              the React Native app under test
+e2e/                 Detox tests and Jest config
+.detoxrc.js          Detox configuration (Android emulator, release build)
+android/             native Android project (Detox instrumentation test in app/src/androidTest)
+.github/workflows/   GitHub Actions workflow
 ```
 
-## Step 2: Build and run your app
+## Run it locally
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+Prerequisites: Node.js 22+, JDK 17, Android SDK with an emulator named `Pixel_API_33` (or edit `avdName` in `.detoxrc.js`).
 
-### Android
+```bash
+# 1. Install dependencies
+npm ci
 
-```sh
-# Using npm
-npm run android
+# 2. Build the app and the Detox test APK (release build, JS bundled in the app)
+npm run e2e:build
 
-# OR using Yarn
-yarn android
+# 3. Start the emulator, then run the tests
+emulator -avd Pixel_API_33 &
+npm run e2e:test
 ```
 
-### iOS
+## iOS
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+Detox can also drive iOS, but that needs a Mac with Xcode. This repo covers Android only. See the XCUITest demo for an iOS project that runs on a Mac runner in CI.
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+## CI
 
-```sh
-bundle install
-```
+`.github/workflows/detox.yml` runs on `ubuntu-latest` with KVM: builds the release and test APKs, starts an API 33 emulator and runs `detox test`. Detox artifacts are uploaded on every run.
 
-Then, and every time you update your native dependencies, run:
+## Notes
 
-```sh
-bundle exec pod install
-```
+- The release build allows cleartext traffic to `localhost` (`network_security_config.xml`) so the test client can talk to the Detox server. Do not ship that in a production app.
+- Tests start the app fresh before each case (`launchApp({ newInstance: true })`).
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+## License
 
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+MIT, see `LICENSE`. All app code and tests in this repo were written by me. React Native and Detox have their own licenses.

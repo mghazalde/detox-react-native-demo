@@ -8,7 +8,7 @@ const logIn = async (user = 'demo@example.com', pass = 'Secret123') => {
 
 describe('Shop demo', () => {
   beforeEach(async () => {
-    await device.launchApp({ newInstance: true, delete: true });
+    await device.launchApp({ newInstance: true });
   });
 
   describe('Login', () => {
